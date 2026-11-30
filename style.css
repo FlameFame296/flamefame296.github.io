@@ -15,16 +15,16 @@ body {
 
     background: linear-gradient(
         -45deg,
-        red,
-        blue,
-        lime,
-        purple
+        #000000,
+        #5b00b8,
+        #b14cff,
+        #5b00b8,
+        #000000
     );
 
     background-size: 600% 600%;
-    animation: purpleFlow 5s linear infinite;
+    animation: purpleFlow 8s ease infinite;
 }
-
 /* HERO VIDEO */
 
 .hero {
