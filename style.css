@@ -108,8 +108,8 @@ body {
             transparent 55%
         );
 
-    background-size: 400% 400%;
-animation: purpleMist 8s ease-in-out infinite;
+background-size: 500% 500%;
+animation: purpleMist 10s ease-in-out infinite;
 
     pointer-events: none;
 }
