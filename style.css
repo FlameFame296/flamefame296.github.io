@@ -13,7 +13,9 @@ body {
     color: white;
     overflow-x: hidden;
     background: #050505;
-
+padding: 20px;
+margin-bottom: 15px;
+font-size: 1.2rem;
     background-size: 600% 600%;
 }
 /* HERO VIDEO */
