@@ -104,21 +104,19 @@ body {
     min-height: 100vh;
 
     background:
-        radial-gradient(
-            circle at 0% 50%,
-            rgba(120, 0, 255, 0.15) 0%,
-            transparent 30%
-        ),
-        radial-gradient(
-            circle at 100% 50%,
-            rgba(120, 0, 255, 0.12) 0%,
-            transparent 30%
-        ),
-        #050505;
+        linear-gradient(
+            90deg,
+            #050505 0%,
+            #0d0615 25%,
+            #12081d 50%,
+            #0d0615 75%,
+            #050505 100%
+        );
 
-    background-size: 200% 200%;
-    animation: waveFlow 18s ease-in-out infinite;
+    background-size: 300% 100%;
+    animation: waveFlow 12s linear infinite;
 }
+
 
 .facts h2 {
     font-size: 4rem;
@@ -280,14 +278,10 @@ footer p {
 
 @keyframes waveFlow {
     0% {
-        background-position: 0% 50%, 100% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%, 0% 50%;
+        background-position: 0% 0%;
     }
 
     100% {
-        background-position: 0% 50%, 100% 50%;
+        background-position: 300% 0%;
     }
 }
