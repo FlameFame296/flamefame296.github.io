@@ -79,7 +79,7 @@ body {
 
 .navbar a:hover {
     background: #a855f7;
-    box-shadow: 0 0 12px rgba(168,85,247,0.5);
+    box-shadow: 0 0 15px rgba(168,85,247,0.5);
 }
 
 /* FACTS */
@@ -195,6 +195,11 @@ animation: purpleMist 10s ease-in-out infinite;
     display: block;
     border-radius: 10px;
     border: 2px solid #a855f7;
+    transition: 0.3s ease;
+}
+.photo-card img:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 20px rgba(168,85,247,0.35);
 }
 
 .photo-card p {
