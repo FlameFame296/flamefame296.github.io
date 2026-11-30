@@ -100,21 +100,41 @@ body {
 /* FACTS */
 
 .facts {
+    position: relative;
     padding: 60px;
     min-height: 100vh;
+    background: #050505;
+    overflow: hidden;
+}
+
+.facts::before {
+    content: "";
+    position: absolute;
+    inset: 0;
 
     background:
-        linear-gradient(
+        repeating-linear-gradient(
             90deg,
-            #050505 0%,
-            #080808 35%,
-            #120018 50%,
-            #080808 65%,
-            #050505 100%
+            transparent 0px,
+            transparent 200px,
+            rgba(168, 85, 247, 0.03) 260px,
+            transparent 320px
         );
 
-    background-size: 300% 100%;
-    animation: waveFlow 20s linear infinite;
+    background-size: 800px 100%;
+    animation: drift 20s linear infinite;
+
+    pointer-events: none;
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-800px);
+    }
+
+    to {
+        transform: translateX(800px);
+    }
 }
 
 
