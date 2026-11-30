@@ -149,12 +149,19 @@ animation: purpleMist 10s ease-in-out infinite;
     background: #222;
     border-left: 5px solid #a855f7;
 
+    transition: 0.3s ease;
+    
     padding: 20px;
     margin-bottom: 15px;
 
     font-size: 1.2rem;
 
     box-shadow: 0 0 5px rgba(168,85,247,0.3);
+}
+
+.fact-box:hover {
+    transform: translateX(5px);
+    box-shadow: 0 0 12px rgba(168,85,247,0.35);
 }
 
 .about-button {
