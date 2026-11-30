@@ -168,6 +168,8 @@ animation: purpleMist 10s ease-in-out infinite;
 .about-button {
     display: inline-block;
 
+    transition: all 0.3s ease;
+    
     margin-top: 30px;
 
     background: #a855f7;
@@ -178,6 +180,10 @@ animation: purpleMist 10s ease-in-out infinite;
     padding: 15px 30px;
 
     border-radius: 10px;
+}
+.about-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(168,85,247,0.5);
 }
     /* GALLERY */
     
