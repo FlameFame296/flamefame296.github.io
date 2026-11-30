@@ -139,13 +139,12 @@ body {
 
 .fact-box {
     background: #222;
-
     border-left: 5px solid #a855f7;
 
-    padding: 20px;
-    margin-bottom: 15px;
+    box-shadow:
+        0 0 5px rgba(168,85,247,0.3);
 
-    font-size: 1.2rem;
+    animation: pulseGlow 4s ease-in-out infinite;
 }
 
 .about-button {
@@ -290,12 +289,19 @@ footer p {
     animation: purpleFlow 15s ease infinite;
 }
 
-@keyframes waveFlow {
+@keyframes pulseGlow {
     0% {
-        background-position: 0% 0%;
+        border-left-color: #6b21a8;
+        box-shadow: 0 0 2px rgba(168,85,247,0.15);
+    }
+
+    50% {
+        border-left-color: #a855f7;
+        box-shadow: 0 0 12px rgba(168,85,247,0.35);
     }
 
     100% {
-        background-position: 300% 0%;
+        border-left-color: #6b21a8;
+        box-shadow: 0 0 2px rgba(168,85,247,0.15);
     }
 }
