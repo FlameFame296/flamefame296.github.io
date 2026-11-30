@@ -84,11 +84,53 @@ body {
 /* FACTS */
 
 .facts {
-    position: relative;
     padding: 60px;
     min-height: 100vh;
     background: #050505;
+    position: relative;
     overflow: hidden;
+}
+
+.facts::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 50%,
+            rgba(90, 0, 140, 0.12),
+            transparent 50%
+        ),
+        radial-gradient(
+            ellipse at 80% 50%,
+            rgba(90, 0, 140, 0.10),
+            transparent 50%
+        );
+
+    background-size: 200% 200%;
+    animation: purpleMist 15s ease-in-out infinite;
+
+    pointer-events: none;
+}
+
+.facts > * {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes purpleMist {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 .facts h2 {
