@@ -12,15 +12,8 @@ body {
     font-family: "OCR A Extended", monospace;
     color: white;
     overflow-x: hidden;
-
-    background: linear-gradient(
-        -45deg,
-        #000000,
-        #5b00b8,
-        #b14cff,
-        #5b00b8,
-        #000000
-    );
+    background: #050505;
+}
 
     background-size: 600% 600%;
     animation: purpleFlow 8s ease infinite;
@@ -114,15 +107,15 @@ body {
 
     background:
         repeating-linear-gradient(
-            90deg,
+            115deg,
             transparent 0px,
-            transparent 200px,
-            rgba(168, 85, 247, 0.03) 260px,
-            transparent 320px
+            transparent 250px,
+            rgba(90, 0, 140, 0.01) 350px,
+            transparent 450px
         );
 
-    background-size: 800px 100%;
-    animation: drift 20s linear infinite;
+    background-size: 1200px 1200px;
+    animation: drift 30s linear infinite;
 
     pointer-events: none;
 }
