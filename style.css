@@ -229,3 +229,27 @@ footer p {
     font-size: 40px;
     cursor: pointer;
 }
+{
+    background: linear-gradient(
+        -45deg,
+        #000000,
+        #120018,
+        #1f0030,
+        #120018,
+        #000000
+    );
+    background-size: 400% 400%;
+    animation: purpleFlow 15s ease infinite;
+}
+
+@keyframes purpleFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
