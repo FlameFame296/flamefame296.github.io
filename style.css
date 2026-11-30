@@ -107,15 +107,16 @@ body {
         linear-gradient(
             90deg,
             #050505 0%,
-            #0d0615 25%,
-            #12081d 50%,
-            #0d0615 75%,
+            #080808 35%,
+            #120018 50%,
+            #080808 65%,
             #050505 100%
         );
 
     background-size: 300% 100%;
-    animation: waveFlow 12s linear infinite;
+    animation: waveFlow 20s linear infinite;
 }
+
 
 
 .facts h2 {
