@@ -278,14 +278,16 @@ footer p {
     animation: purpleFlow 15s ease infinite;
 }
 
-@keyframes purpleFlow {
+@keyframes waveFlow {
     0% {
-        background-position: 0% 50%;
+        background-position: 0% 50%, 100% 50%;
     }
+
     50% {
-        background-position: 100% 50%;
+        background-position: 100% 50%, 0% 50%;
     }
+
     100% {
-        background-position: 0% 50%;
+        background-position: 0% 50%, 100% 50%;
     }
 }
