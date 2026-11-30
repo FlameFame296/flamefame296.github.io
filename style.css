@@ -9,11 +9,21 @@
 /* BODY */
 
 body {
-font-family: "OCR A Extended", monospace;
-    background-color: #000;
+    font-family: "OCR A Extended", monospace;
     color: white;
-
     overflow-x: hidden;
+
+    background: linear-gradient(
+        -45deg,
+        #000000,
+        #120018,
+        #1f0030,
+        #120018,
+        #000000
+    );
+
+    background-size: 400% 400%;
+    animation: purpleFlow 15s ease infinite;
 }
 
 /* HERO VIDEO */
@@ -166,6 +176,19 @@ footer {
 
 footer p {
     margin: 5px 0;
+}
+@keyframes purpleFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 @media (max-width: 768px) {
     .facts {
