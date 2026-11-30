@@ -13,7 +13,6 @@ body {
     color: white;
     overflow-x: hidden;
     background: #050505;
-}
 
     background-size: 600% 600%;
     animation: purpleFlow 8s ease infinite;
@@ -112,7 +111,6 @@ body {
     box-shadow:
         0 0 5px rgba(168,85,247,0.3);
 
-    animation: pulseGlow 4s ease-in-out infinite;
 }
 
 .about-button {
@@ -168,19 +166,6 @@ footer {
 
 footer p {
     margin: 5px 0;
-}
-@keyframes purpleFlow {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
 }
 @media (max-width: 768px) {
     .facts {
@@ -243,33 +228,4 @@ footer p {
     color: white;
     font-size: 40px;
     cursor: pointer;
-}
-{
-    background: linear-gradient(
-        -45deg,
-        #000000,
-        #120018,
-        #1f0030,
-        #120018,
-        #000000
-    );
-    background-size: 400% 400%;
-    animation: purpleFlow 15s ease infinite;
-}
-
-@keyframes pulseGlow {
-    0% {
-        border-left-color: #6b21a8;
-        box-shadow: 0 0 2px rgba(168,85,247,0.15);
-    }
-
-    50% {
-        border-left-color: #a855f7;
-        box-shadow: 0 0 12px rgba(168,85,247,0.35);
-    }
-
-    100% {
-        border-left-color: #6b21a8;
-        box-shadow: 0 0 2px rgba(168,85,247,0.15);
-    }
 }
