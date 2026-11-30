@@ -103,7 +103,17 @@ body {
     padding: 60px;
     min-height: 100vh;
 
-    background: #050505;
+    background: linear-gradient(
+        -45deg,
+        #050505,
+        #1a0033,
+        #320055,
+        #1a0033,
+        #050505
+    );
+
+    background-size: 600% 600%;
+    animation: purpleFlow 10s ease infinite;
 }
 
 .facts h2 {
