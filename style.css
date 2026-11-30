@@ -100,38 +100,6 @@ body {
     overflow: hidden;
 }
 
-.facts::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-
-    background:
-        repeating-linear-gradient(
-            115deg,
-            transparent 0px,
-            transparent 250px,
-            rgba(90, 0, 140, 0.01) 350px,
-            transparent 450px
-        );
-
-    background-size: 1200px 1200px;
-    animation: drift 30s linear infinite;
-
-    pointer-events: none;
-}
-
-@keyframes drift {
-    from {
-        transform: translateX(-800px);
-    }
-
-    to {
-        transform: translateX(800px);
-    }
-}
-
-
-
 .facts h2 {
     font-size: 4rem;
     margin-bottom: 40px;
