@@ -18,11 +18,10 @@ body {
 }
 
 #bg-video {
-    display: block;
-    margin: auto;
-    max-width: 100%;
-    width: auto;
-    height: auto;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* TITLE BOX */
