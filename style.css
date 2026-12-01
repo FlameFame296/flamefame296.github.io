@@ -24,6 +24,17 @@ body {
     width: auto;
     height: auto;
 }
+.video-container {
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+.video-container video,
+.video-container iframe {
+    width: 100%;
+    height: auto;
+    display: block;
+}
 
 /* TITLE BOX */
 
