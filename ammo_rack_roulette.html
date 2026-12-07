@@ -31,7 +31,11 @@ canvas{
 
 </head>
 <body>
+let tankX = 250;
+let tankY = 120;
 
+let tankVX = 2;
+let tankVY = 1.5;
 <nav class="navbar">
     <a href="Games.html">← Back to Games</a>
 </nav>
@@ -172,6 +176,25 @@ r:18
 
 }
 
+function moveTank(){
+
+tankX += tankVX;
+tankY += tankVY;
+
+if(tankX < 50 || tankX > 450){
+
+    tankVX *= -1;
+
+}
+
+if(tankY < 50 || tankY > 220){
+
+    tankVY *= -1;
+
+}
+
+}
+    
 spawnTarget();
 
 function updateDisplay(){
