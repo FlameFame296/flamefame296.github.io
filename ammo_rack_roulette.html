@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ammo Rack Roulette</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.game-container{
+    text-align:center;
+}
+
+canvas{
+    border:3px solid #a855f7;
+    border-radius:10px;
+    background:#111;
+}
+
+#info{
+    margin:15px;
+    font-size:1.4rem;
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="games.html">Games</a>
+</nav>
+
+<section class="facts">
+
+<h2>Ammo Rack Roulette</h2>
+
+<p>
+Click the weak spots before time runs out.
+Find the ammo rack for extra points.
+</p>
+
+<div id="info">
+
+Score:
+<span id="score">0</span>
+
+<br>
+
+Time:
+<span id="timer">30</span>
+
+</div>
+
+<canvas
+id="game"
+width="900"
+height="500">
+</canvas>
+
+</section>
+
+<script>
+
+const canvas =
+document.getElementById("game");
+
+const ctx =
+canvas.getContext("2d");
+
+const scoreText =
+document.getElementById("score");
+
+const timerText =
+document.getElementById("timer");
+
+let score = 0;
+
+let time = 30;
+
+let target = {};
+
+function spawnTank(){
+
+target = {
+
+x:250,
+y:100,
+w:400,
+h:250,
+
+ammoRack: {
+x:250 + Math.random()*300,
+y:120 + Math.random()*150,
+r:20
+},
+
+weakspot: {
+x:250 + Math.random()*300,
+y:120 + Math.random()*150,
+r:25
+}
+
+};
+
+}
+
+spawnTank();
+
+canvas.addEventListener("click", e=>{
+
+const rect =
+canvas.getBoundingClientRect();
+
+const mx =
+e.clientX - rect.left;
+
+const my =
+e.clientY - rect.top;
+
+let dx =
+mx - target.ammoRack.x;
+
+let dy =
+my - target.ammoRack.y;
+
+if(Math.sqrt(dx*dx + dy*dy)
+< target.ammoRack.r){
+
+score += 5;
+
+alert("AMMO RACK!");
+
+spawnTank();
+
+updateScore();
+
+return;
+
+}
+
+dx =
+mx - target.weakspot.x;
+
+dy =
+my - target.weakspot.y;
+
+if(Math.sqrt(dx*dx + dy*dy)
+< target.weakspot.r){
+
+score += 2;
+
+alert("Penetration!");
+
+spawnTank();
+
+updateScore();
+
+return;
+
+}
+
+score -= 1;
+
+updateScore();
+
+});
+
+function updateScore(){
+
+scoreText.textContent =
+score;
+
+}
+
+function drawTank(){
+
+ctx.fillStyle =
+"#4b5563";
+
+ctx.fillRect(
+target.x,
+target.y,
+target.w,
+target.h
+);
+
+ctx.fillStyle =
+"#6b7280";
+
+ctx.fillRect(
+target.x+130,
+target.y+50,
+140,
+80
+);
+
+ctx.fillStyle =
+"#6b7280";
+
+ctx.fillRect(
+target.x+220,
+target.y+70,
+150,
+20
+);
+
+ctx.fillStyle =
+"red";
+
+ctx.beginPath();
+
+ctx.arc(
+target.ammoRack.x,
+target.ammoRack.y,
+target.ammoRack.r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+ctx.fillStyle =
+"gold";
+
+ctx.beginPath();
+
+ctx.arc(
+target.weakspot.x,
+target.weakspot.y,
+target.weakspot.r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+}
+
+function draw(){
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+drawTank();
+
+}
+
+function gameLoop(){
+
+draw();
+
+requestAnimationFrame(
+gameLoop
+);
+
+}
+
+gameLoop();
+
+setInterval(()=>{
+
+time--;
+
+timerText.textContent =
+time;
+
+if(time<=0){
+
+alert(
+"Game Over!\n\nScore: "
++ score
+);
+
+location.reload();
+
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>
