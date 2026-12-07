@@ -1,116 +1,104 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games</title>
 
-<title>Tank Dodge</title>
-
-<link rel="stylesheet" href="style.css">
-
-<style>
-.game-container {
-    text-align: center;
-    padding: 30px;
-}
-
-canvas {
-    border: 3px solid #a855f7;
-    background: #111;
-    border-radius: 10px;
-}
-
-.score {
-    font-size: 1.5rem;
-    margin: 15px;
-}
-
-.instructions {
-    margin-bottom: 20px;
-}
-</style>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <nav class="navbar">
     <a href="index.html">Home</a>
-    <a href="game.html">Game</a>
+    <a href="aboutme.html">About Me</a>
+    <a href="benfiles.html">Ben Files</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="Documents.html">Documents</a>
+    <a href="Blitz_Facts_and_Tips.html">Blitz Facts</a>
+    <a href="Videos.html">Videos</a>
+    <a href="games.html">Games</a>
 </nav>
 
-<div class="game-container">
+<section class="facts">
 
-<h1>Tank Dodge</h1>
+    <h2>Games</h2>
 
-<p class="instructions">
-Move with WASD or Arrow Keys. Dodge incoming shells!
-</p>
+    <p class="intro">
+        Welcome to the Benjamin M. Taylor's Domain Arcade!
+        Here you'll find browser games inspired by tanks,
+        World of Tanks Blitz, strategy, scouting, and a bit
+        of arcade fun.
+    </p>
 
-<div class="score">
-Score: <span id="score">0</span>
-<br>
-High Score: <span id="highscore">0</span>
-</div>
+    <div class="fact-box">
+        <h3>Tank Dodge</h3>
+        <p>
+            Dodge incoming shells and survive as long as possible.
+            Score points by staying alive.
+        </p>
 
-<canvas id="game" width="800" height="500"></canvas>
+        <a class="about-button" href="games/tankdodge.html">
+            Play Game
+        </a>
+    </div>
 
-</div>
+    <div class="fact-box">
+        <h3>Recon Run</h3>
+        <p>
+            Scout enemy positions, avoid detection,
+            and gather intelligence for your team.
+        </p>
 
-<script>
+        <a class="about-button" href="#">
+            Coming Soon
+        </a>
+    </div>
 
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+    <div class="fact-box">
+        <h3>Ammo Rack Roulette</h3>
+        <p>
+            Spot weak points and try for devastating
+            ammo rack hits before time runs out.
+        </p>
 
-let player = {
-    x: 380,
-    y: 420,
-    width: 40,
-    height: 40,
-    speed: 6
-};
+        <a class="about-button" href="#">
+            Coming Soon
+        </a>
+    </div>
 
-let keys = {};
-let shells = [];
+    <div class="fact-box">
+        <h3>Chaffee Escape</h3>
+        <p>
+            Drive your Chaffee through enemy territory.
+            Stay mobile and avoid heavier tanks.
+        </p>
 
-let score = 0;
-let gameOver = false;
+        <a class="about-button" href="#">
+            Coming Soon
+        </a>
+    </div>
 
-let highscore =
-    localStorage.getItem('tankHighscore') || 0;
+    <div class="fact-box">
+        <h3>Secret Game</h3>
+        <p>
+            Classified.
+            Information unavailable.
+        </p>
 
-document.getElementById("highscore").textContent =
-    highscore;
+        <a class="about-button" href="#">
+            ????
+        </a>
+    </div>
 
-document.addEventListener("keydown", e => {
-    keys[e.key] = true;
-});
+</section>
 
-document.addEventListener("keyup", e => {
-    keys[e.key] = false;
-});
+<footer>
+    <p><strong>Benjamin M. Taylor's Domain</strong></p>
+    <p>Website created and maintained by Benjamin M. Taylor.</p>
+    <p>Built with assistance from Microsoft Copilot and Claude AI.</p>
+</footer>
 
-function spawnShell() {
-    shells.push({
-        x: Math.random() * 760,
-        y: -20,
-        width: 14,
-        height: 14,
-        speed: 3 + Math.random() * 5
-    });
-}
-
-setInterval(() => {
-    if (!gameOver) {
-        spawnShell();
-    }
-}, 500);
-
-function update() {
-
-    if (keys["ArrowLeft"] || keys["a"])
-        player.x -= player.speed;
-
-    if (keys["ArrowRight"] || keys["d"])
-        player.x += player.speed;
-
-    if
+</body>
+</html>
