@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 
 <meta charset="UTF-8">
@@ -11,19 +11,20 @@
 
 <style>
 
-.game-container{
+.game-box{
     text-align:center;
 }
 
 canvas{
+    background:#111;
     border:3px solid #a855f7;
     border-radius:10px;
-    background:#111;
+    max-width:100%;
 }
 
-#info{
+.stats{
+    font-size:1.3rem;
     margin:15px;
-    font-size:1.4rem;
 }
 
 </style>
@@ -32,8 +33,7 @@ canvas{
 <body>
 
 <nav class="navbar">
-    <a href="index.html">Home</a>
-    <a href="games.html">Games</a>
+    <a href="games.html">← Back to Games</a>
 </nav>
 
 <section class="facts">
@@ -41,27 +41,50 @@ canvas{
 <h2>Ammo Rack Roulette</h2>
 
 <p>
-Click the weak spots before time runs out.
-Find the ammo rack for extra points.
+Find weak spots and score points before time runs out.
 </p>
 
-<div id="info">
+<div class="stats">
+
+Tank:
+<span id="tankName">FV215b</span>
+
+<br>
 
 Score:
 <span id="score">0</span>
 
 <br>
 
+High Score:
+<span id="highscore">0</span>
+
+<br>
+
+Accuracy:
+<span id="accuracy">100</span>%
+
+<br>
+
+Combo:
+<span id="combo">0</span>
+
+<br>
+
 Time:
-<span id="timer">30</span>
+<span id="timer">60</span>
 
 </div>
+
+<div class="game-box">
 
 <canvas
 id="game"
 width="900"
 height="500">
 </canvas>
+
+</div>
 
 </section>
 
@@ -73,46 +96,114 @@ document.getElementById("game");
 const ctx =
 canvas.getContext("2d");
 
-const scoreText =
-document.getElementById("score");
-
-const timerText =
-document.getElementById("timer");
-
 let score = 0;
+let hits = 0;
+let misses = 0;
+let combo = 0;
+let time = 60;
 
-let time = 30;
+let floatingText = "";
+let floatingTimer = 0;
+
+let tanks = [
+"FV215b",
+"RU 251",
+"M41 Bulldog",
+"Jagdpanther II"
+];
 
 let target = {};
 
-function spawnTank(){
+const highscore =
+localStorage.getItem(
+"ammoRackHighscore"
+) || 0;
+
+document.getElementById(
+"highscore"
+).textContent =
+highscore;
+
+function randomTank(){
+
+document.getElementById(
+"tankName"
+).textContent =
+
+tanks[
+Math.floor(
+Math.random()*tanks.length
+)
+];
+
+}
+
+function spawnTarget(){
+
+randomTank();
 
 target = {
 
-x:250,
-y:100,
-w:400,
-h:250,
-
-ammoRack: {
-x:250 + Math.random()*300,
-y:120 + Math.random()*150,
-r:20
+ammo:{
+x:320 + Math.random()*220,
+y:170 + Math.random()*90,
+r:18
 },
 
-weakspot: {
-x:250 + Math.random()*300,
-y:120 + Math.random()*150,
-r:25
+engine:{
+x:540 + Math.random()*60,
+y:190 + Math.random()*40,
+r:18
+},
+
+fuel:{
+x:280 + Math.random()*70,
+y:130 + Math.random()*40,
+r:18
+},
+
+track:{
+x:320 + Math.random()*220,
+y:320,
+r:18
 }
 
 };
 
 }
 
-spawnTank();
+spawnTarget();
 
-canvas.addEventListener("click", e=>{
+function updateDisplay(){
+
+document.getElementById(
+"score"
+).textContent = score;
+
+document.getElementById(
+"combo"
+).textContent = combo;
+
+let total =
+hits + misses;
+
+let accuracy =
+total === 0
+? 100
+: Math.round(
+(hits/total)*100
+);
+
+document.getElementById(
+"accuracy"
+).textContent =
+accuracy;
+
+}
+
+canvas.addEventListener(
+"click",
+function(e){
 
 const rect =
 canvas.getBoundingClientRect();
@@ -123,122 +214,184 @@ e.clientX - rect.left;
 const my =
 e.clientY - rect.top;
 
+function inside(part){
+
 let dx =
-mx - target.ammoRack.x;
+mx - part.x;
 
 let dy =
-my - target.ammoRack.y;
+my - part.y;
 
-if(Math.sqrt(dx*dx + dy*dy)
-< target.ammoRack.r){
+return Math.sqrt(
+dx*dx + dy*dy
+) < part.r;
+
+}
+
+if(inside(target.ammo)){
 
 score += 5;
+hits++;
+combo++;
 
-alert("AMMO RACK!");
+floatingText =
+"💥 AMMO RACK!";
 
-spawnTank();
+floatingTimer = 60;
 
-updateScore();
+spawnTarget();
+
+updateDisplay();
 
 return;
 
 }
 
-dx =
-mx - target.weakspot.x;
+if(inside(target.engine)){
 
-dy =
-my - target.weakspot.y;
+score += 3;
+hits++;
+combo++;
 
-if(Math.sqrt(dx*dx + dy*dy)
-< target.weakspot.r){
+floatingText =
+"🔥 ENGINE FIRE";
+
+floatingTimer = 60;
+
+spawnTarget();
+
+updateDisplay();
+
+return;
+
+}
+
+if(inside(target.fuel)){
 
 score += 2;
+hits++;
+combo++;
 
-alert("Penetration!");
+floatingText =
+"🛢 FUEL HIT";
 
-spawnTank();
+floatingTimer = 60;
 
-updateScore();
+spawnTarget();
+
+updateDisplay();
 
 return;
 
 }
 
-score -= 1;
+if(inside(target.track)){
 
-updateScore();
+score += 1;
+hits++;
+combo++;
+
+floatingText =
+"🛞 TRACKED";
+
+floatingTimer = 60;
+
+spawnTarget();
+
+updateDisplay();
+
+return;
+
+}
+
+score--;
+misses++;
+combo = 0;
+
+floatingText =
+"🛡 RICOCHET";
+
+floatingTimer = 60;
+
+updateDisplay();
 
 });
 
-function updateScore(){
+function drawSpot(x,y,r,color){
 
-scoreText.textContent =
-score;
+ctx.fillStyle =
+color;
+
+ctx.beginPath();
+
+ctx.arc(
+x,
+y,
+r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
 
 }
 
 function drawTank(){
 
 ctx.fillStyle =
-"#4b5563";
+"#555";
 
 ctx.fillRect(
-target.x,
-target.y,
-target.w,
-target.h
+250,
+120,
+400,
+230
 );
 
 ctx.fillStyle =
-"#6b7280";
+"#777";
 
 ctx.fillRect(
-target.x+130,
-target.y+50,
-140,
-80
+380,
+170,
+120,
+70
 );
-
-ctx.fillStyle =
-"#6b7280";
 
 ctx.fillRect(
-target.x+220,
-target.y+70,
-150,
-20
+470,
+195,
+130,
+16
 );
 
-ctx.fillStyle =
-"red";
-
-ctx.beginPath();
-
-ctx.arc(
-target.ammoRack.x,
-target.ammoRack.y,
-target.ammoRack.r,
-0,
-Math.PI*2
+drawSpot(
+target.ammo.x,
+target.ammo.y,
+target.ammo.r,
+"red"
 );
 
-ctx.fill();
-
-ctx.fillStyle =
-"gold";
-
-ctx.beginPath();
-
-ctx.arc(
-target.weakspot.x,
-target.weakspot.y,
-target.weakspot.r,
-0,
-Math.PI*2
+drawSpot(
+target.engine.x,
+target.engine.y,
+target.engine.r,
+"orange"
 );
 
-ctx.fill();
+drawSpot(
+target.fuel.x,
+target.fuel.y,
+target.fuel.r,
+"yellow"
+);
+
+drawSpot(
+target.track.x,
+target.track.y,
+target.track.r,
+"cyan"
+);
 
 }
 
@@ -253,28 +406,57 @@ canvas.height
 
 drawTank();
 
+if(floatingTimer > 0){
+
+ctx.fillStyle =
+"white";
+
+ctx.font =
+"30px Arial";
+
+ctx.fillText(
+floatingText,
+330,
+70
+);
+
+floatingTimer--;
+
 }
 
-function gameLoop(){
+}
+
+function loop(){
 
 draw();
 
 requestAnimationFrame(
-gameLoop
+loop
 );
 
 }
 
-gameLoop();
+loop();
 
 setInterval(()=>{
 
 time--;
 
-timerText.textContent =
+document.getElementById(
+"timer"
+).textContent =
 time;
 
-if(time<=0){
+if(time <= 0){
+
+if(score > highscore){
+
+localStorage.setItem(
+"ammoRackHighscore",
+score
+);
+
+}
 
 alert(
 "Game Over!\n\nScore: "
@@ -286,6 +468,8 @@ location.reload();
 }
 
 },1000);
+
+updateDisplay();
 
 </script>
 
