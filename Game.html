@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tank Dodge</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+.game-container {
+    text-align: center;
+    padding: 30px;
+}
+
+canvas {
+    border: 3px solid #a855f7;
+    background: #111;
+    border-radius: 10px;
+}
+
+.score {
+    font-size: 1.5rem;
+    margin: 15px;
+}
+
+.instructions {
+    margin-bottom: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="game.html">Game</a>
+</nav>
+
+<div class="game-container">
+
+<h1>Tank Dodge</h1>
+
+<p class="instructions">
+Move with WASD or Arrow Keys. Dodge incoming shells!
+</p>
+
+<div class="score">
+Score: <span id="score">0</span>
+<br>
+High Score: <span id="highscore">0</span>
+</div>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+let player = {
+    x: 380,
+    y: 420,
+    width: 40,
+    height: 40,
+    speed: 6
+};
+
+let keys = {};
+let shells = [];
+
+let score = 0;
+let gameOver = false;
+
+let highscore =
+    localStorage.getItem('tankHighscore') || 0;
+
+document.getElementById("highscore").textContent =
+    highscore;
+
+document.addEventListener("keydown", e => {
+    keys[e.key] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key] = false;
+});
+
+function spawnShell() {
+    shells.push({
+        x: Math.random() * 760,
+        y: -20,
+        width: 14,
+        height: 14,
+        speed: 3 + Math.random() * 5
+    });
+}
+
+setInterval(() => {
+    if (!gameOver) {
+        spawnShell();
+    }
+}, 500);
+
+function update() {
+
+    if (keys["ArrowLeft"] || keys["a"])
+        player.x -= player.speed;
+
+    if (keys["ArrowRight"] || keys["d"])
+        player.x += player.speed;
+
+    if
