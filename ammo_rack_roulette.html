@@ -338,31 +338,68 @@ ctx.fill();
 
 function drawTank(){
 
-ctx.fillStyle =
-"#555";
+// Tracks
+
+ctx.fillStyle = "#333";
+
+ctx.fillRect(
+220,
+290,
+460,
+40
+);
+
+// Road wheels
+
+ctx.fillStyle = "#555";
+
+for(let i=0;i<8;i++){
+
+ctx.beginPath();
+
+ctx.arc(
+260 + (i*55),
+310,
+18,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+}
+
+// Hull
+
+ctx.fillStyle = "#666";
 
 ctx.fillRect(
 250,
-120,
-400,
-230
+200,
+370,
+90
 );
 
-ctx.fillStyle =
-"#777";
+// Turret
+
+ctx.fillStyle = "#777";
 
 ctx.fillRect(
 380,
-170,
-120,
-70
+150,
+140,
+60
 );
 
+// Gun
+
+ctx.fillStyle = "#888";
+
 ctx.fillRect(
-470,
-195,
-130,
-16
+500,
+175,
+180,
+12
 );
 
 drawSpot(
@@ -394,7 +431,6 @@ target.track.r,
 );
 
 }
-
 function draw(){
 
 ctx.clearRect(
