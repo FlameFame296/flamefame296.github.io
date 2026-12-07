@@ -31,13 +31,9 @@ canvas{
 
 </head>
 <body>
-let tankX = 250;
-let tankY = 120;
 
-let tankVX = 2;
-let tankVY = 1.5;
 <nav class="navbar">
-    <a href="Games.html">← Back to Games</a>
+    <a href="games.html">← Back to Games</a>
 </nav>
 
 <section class="facts">
@@ -45,7 +41,7 @@ let tankVY = 1.5;
 <h2>Ammo Rack Roulette</h2>
 
 <p>
-Find weak spots and score points before time runs out.
+Hit weak spots for points. Hit the ammo rack for maximum damage!
 </p>
 
 <div class="stats">
@@ -53,27 +49,27 @@ Find weak spots and score points before time runs out.
 Tank:
 <span id="tankName">FV215b</span>
 
-<br>
+<br><br>
 
 Score:
 <span id="score">0</span>
 
-<br>
+<br><br>
 
 High Score:
 <span id="highscore">0</span>
 
-<br>
+<br><br>
 
 Accuracy:
 <span id="accuracy">100</span>%
 
-<br>
+<br><br>
 
 Combo:
 <span id="combo">0</span>
 
-<br>
+<br><br>
 
 Time:
 <span id="timer">60</span>
@@ -94,11 +90,8 @@ height="500">
 
 <script>
 
-const canvas =
-document.getElementById("game");
-
-const ctx =
-canvas.getContext("2d");
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
 
 let score = 0;
 let hits = 0;
@@ -109,24 +102,27 @@ let time = 60;
 let floatingText = "";
 let floatingTimer = 0;
 
-let tanks = [
-"FV215b",
-"RU 251",
-"M41 Bulldog",
-"Jagdpanther II"
+let tankX = 200;
+let tankY = 100;
+
+let tankVX = 2;
+let tankVY = 1.5;
+
+const tanks = [
+    "FV215b",
+    "RU 251",
+    "M41 Bulldog",
+    "Jagdpanther II"
 ];
 
-let target = {};
-
 const highscore =
-localStorage.getItem(
-"ammoRackHighscore"
-) || 0;
+localStorage.getItem("ammoRackHighscore") || 0;
 
 document.getElementById(
 "highscore"
-).textContent =
-highscore;
+).textContent = highscore;
+
+let target = {};
 
 function randomTank(){
 
@@ -136,7 +132,7 @@ document.getElementById(
 
 tanks[
 Math.floor(
-Math.random()*tanks.length
+Math.random() * tanks.length
 )
 ];
 
@@ -148,53 +144,15 @@ randomTank();
 
 target = {
 
-ammo:{
-x:320 + Math.random()*220,
-y:170 + Math.random()*90,
-r:18
-},
-
-engine:{
-x:540 + Math.random()*60,
-y:190 + Math.random()*40,
-r:18
-},
-
-fuel:{
-x:280 + Math.random()*70,
-y:130 + Math.random()*40,
-r:18
-},
-
-track:{
-x:320 + Math.random()*220,
-y:320,
-r:18
-}
+ammo:{r:18},
+engine:{r:18},
+fuel:{r:18},
+track:{r:18}
 
 };
 
 }
 
-function moveTank(){
-
-tankX += tankVX;
-tankY += tankVY;
-
-if(tankX < 50 || tankX > 450){
-
-    tankVX *= -1;
-
-}
-
-if(tankY < 50 || tankY > 220){
-
-    tankVY *= -1;
-
-}
-
-}
-    
 spawnTarget();
 
 function updateDisplay(){
@@ -207,20 +165,153 @@ document.getElementById(
 "combo"
 ).textContent = combo;
 
-let total =
-hits + misses;
+let total = hits + misses;
 
 let accuracy =
 total === 0
 ? 100
 : Math.round(
-(hits/total)*100
+(hits / total) * 100
 );
 
 document.getElementById(
 "accuracy"
-).textContent =
-accuracy;
+).textContent = accuracy;
+
+}
+
+function moveTank(){
+
+tankX += tankVX;
+tankY += tankVY;
+
+if(tankX < 20 || tankX > 430){
+
+tankVX *= -1;
+
+}
+
+if(tankY < 20 || tankY > 250){
+
+tankVY *= -1;
+
+}
+
+}
+
+function drawSpot(x,y,r,color){
+
+ctx.fillStyle = color;
+
+ctx.beginPath();
+
+ctx.arc(
+x,
+y,
+r,
+0,
+Math.PI * 2
+);
+
+ctx.fill();
+
+}
+
+function drawTank(){
+
+// Tracks
+
+ctx.fillStyle = "#333";
+
+ctx.fillRect(
+tankX,
+tankY + 120,
+450,
+35
+);
+
+// Wheels
+
+ctx.fillStyle = "#555";
+
+for(let i=0;i<8;i++){
+
+ctx.beginPath();
+
+ctx.arc(
+tankX + 40 + (i*50),
+tankY + 138,
+15,
+0,
+Math.PI * 2
+);
+
+ctx.fill();
+
+}
+
+// Hull
+
+ctx.fillStyle = "#666";
+
+ctx.fillRect(
+tankX + 20,
+tankY + 40,
+330,
+80
+);
+
+// Turret
+
+ctx.fillStyle = "#777";
+
+ctx.fillRect(
+tankX + 130,
+tankY,
+110,
+60
+);
+
+// Gun
+
+ctx.fillStyle = "#888";
+
+ctx.fillRect(
+tankX + 220,
+tankY + 20,
+220,
+10
+);
+
+// Weak Spots
+
+drawSpot(
+tankX + 120,
+tankY + 80,
+18,
+"red"
+);
+
+drawSpot(
+tankX + 300,
+tankY + 80,
+18,
+"orange"
+);
+
+drawSpot(
+tankX + 70,
+tankY + 50,
+18,
+"yellow"
+);
+
+drawSpot(
+tankX + 170,
+tankY + 138,
+18,
+"cyan"
+);
 
 }
 
@@ -237,21 +328,18 @@ e.clientX - rect.left;
 const my =
 e.clientY - rect.top;
 
-function inside(part){
+function hit(x,y,r){
 
-let dx =
-mx - part.x;
-
-let dy =
-my - part.y;
+let dx = mx - x;
+let dy = my - y;
 
 return Math.sqrt(
 dx*dx + dy*dy
-) < part.r;
+) < r;
 
 }
 
-if(inside(target.ammo)){
+if(hit(tankX+120,tankY+80,18)){
 
 score += 5;
 hits++;
@@ -270,7 +358,7 @@ return;
 
 }
 
-if(inside(target.engine)){
+if(hit(tankX+300,tankY+80,18)){
 
 score += 3;
 hits++;
@@ -289,7 +377,7 @@ return;
 
 }
 
-if(inside(target.fuel)){
+if(hit(tankX+70,tankY+50,18)){
 
 score += 2;
 hits++;
@@ -308,14 +396,14 @@ return;
 
 }
 
-if(inside(target.track)){
+if(hit(tankX+170,tankY+138,18)){
 
 score += 1;
 hits++;
 combo++;
 
 floatingText =
-"🛞 TRACKED";
+"🛞 TRACK DESTROYED";
 
 floatingTimer = 60;
 
@@ -340,120 +428,6 @@ updateDisplay();
 
 });
 
-function drawSpot(x,y,r,color){
-
-ctx.fillStyle =
-color;
-
-ctx.beginPath();
-
-ctx.arc(
-x,
-y,
-r,
-0,
-Math.PI*2
-);
-
-ctx.fill();
-
-}
-
-function drawTank(){
-
-// Tracks
-
-ctx.fillStyle = "#333";
-
-ctx.fillRect(
-220,
-290,
-460,
-40
-);
-
-// Road wheels
-
-ctx.fillStyle = "#555";
-
-for(let i=0;i<8;i++){
-
-ctx.beginPath();
-
-ctx.arc(
-260 + (i*55),
-310,
-18,
-0,
-Math.PI*2
-);
-
-ctx.fill();
-
-}
-
-// Hull
-
-ctx.fillStyle = "#666";
-
-ctx.fillRect(
-250,
-200,
-370,
-90
-);
-
-// Turret
-
-ctx.fillStyle = "#777";
-
-ctx.fillRect(
-380,
-150,
-140,
-60
-);
-
-// Gun
-
-ctx.fillStyle = "#888";
-
-ctx.fillRect(
-500,
-175,
-180,
-12
-);
-
-drawSpot(
-target.ammo.x,
-target.ammo.y,
-target.ammo.r,
-"red"
-);
-
-drawSpot(
-target.engine.x,
-target.engine.y,
-target.engine.r,
-"orange"
-);
-
-drawSpot(
-target.fuel.x,
-target.fuel.y,
-target.fuel.r,
-"yellow"
-);
-
-drawSpot(
-target.track.x,
-target.track.y,
-target.track.r,
-"cyan"
-);
-
-}
 function draw(){
 
 ctx.clearRect(
@@ -467,16 +441,14 @@ drawTank();
 
 if(floatingTimer > 0){
 
-ctx.fillStyle =
-"white";
+ctx.fillStyle = "white";
 
-ctx.font =
-"30px Arial";
+ctx.font = "30px Arial";
 
 ctx.fillText(
 floatingText,
-330,
-70
+300,
+60
 );
 
 floatingTimer--;
@@ -486,6 +458,8 @@ floatingTimer--;
 }
 
 function loop(){
+
+moveTank();
 
 draw();
 
@@ -503,8 +477,7 @@ time--;
 
 document.getElementById(
 "timer"
-).textContent =
-time;
+).textContent = time;
 
 if(time <= 0){
 
@@ -518,8 +491,8 @@ score
 }
 
 alert(
-"Game Over!\n\nScore: "
-+ score
+"Game Over!\n\nScore: " +
+score
 );
 
 location.reload();
