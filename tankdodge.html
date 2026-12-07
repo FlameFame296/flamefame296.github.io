@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tank Dodge</title>
+
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.game-container {
+    text-align: center;
+    padding: 30px;
+}
+
+#gameCanvas {
+    background: #111;
+    border: 3px solid #a855f7;
+    border-radius: 10px;
+    max-width: 100%;
+}
+
+.score {
+    margin: 15px 0;
+    font-size: 1.4rem;
+}
+
+.instructions {
+    margin-bottom: 20px;
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="games.html">Games</a>
+</nav>
+
+<section class="facts">
+
+<h2>Tank Dodge</h2>
+
+<p class="instructions">
+Move with WASD or Arrow Keys. Survive as long as possible.
+</p>
+
+<div class="score">
+Score:
+<span id="score">0</span>
+<br>
+High Score:
+<span id="highscore">0</span>
+</div>
+
+<canvas id="gameCanvas" width="900" height="500"></canvas>
+
+</section>
+
+<footer>
+    <p><strong>Benjamin M. Taylor's Domain</strong></p>
+</footer>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const scoreText = document.getElementById("score");
+const highscoreText = document.getElementById("highscore");
+
+let keys = {};
+
+let score = 0;
+
+let highscore =
+    localStorage.getItem("tankdodge_highscore") || 0;
+
+highscoreText.textContent = highscore;
+
+let gameOver = false;
+
+const tank = {
+    x: 430,
+    y: 420,
+    width: 40,
+    height: 40,
+    speed: 6
+};
+
+let shells = [];
+
+document.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+function spawnShell() {
+
+    shells.push({
+        x: Math.random() * (canvas.width - 15),
+        y: -20,
+        size: 14,
+        speed: 3 + Math.random() * 4
+    });
+
+}
+
+setInterval(() => {
+
+    if (!gameOver) {
+
+        spawnShell();
+
+    }
+
+}, 500);
+
+function update() {
+
+    if (keys["a"] || keys["arrowleft"]) {
+        tank.x -= tank.speed;
+    }
+
+    if (keys["d"] || keys["arrowright"]) {
+        tank.x += tank.speed;
+    }
+
+    if (keys["w"] || keys["arrowup"]) {
+        tank.y -= tank.speed;
+    }
+
+    if (keys["s"] || keys["arrowdown"]) {
+        tank.y += tank.speed;
+    }
+
+    tank.x = Math.max(
+        0,
+        Math.min(canvas.width - tank.width, tank.x)
+    );
+
+    tank.y = Math.max(
+        0,
+        Math.min(canvas.height - tank.height, tank.y)
+    );
+
+    shells.forEach(shell => {
+
+        shell.y += shell.speed;
+
+        if (
+            tank.x < shell.x + shell.size &&
+            tank.x + tank.width > shell.x &&
+            tank.y < shell.y + shell.size &&
+            tank.y + tank.height > shell.y
+        ) {
+
+            endGame();
+
+        }
+
+    });
+
+    score += 1;
+
+    scoreText.textContent =
+        Math.floor(score / 10);
+
+}
+
+function drawTank() {
+
+    ctx.fillStyle = "#4ade80";
+
+    ctx.fillRect(
+        tank.x,
+        tank.y,
+        tank.width,
+        tank.height
+    );
+
+    ctx.fillStyle = "#22c55e";
+
+    ctx.fillRect(
+        tank.x + 10,
+        tank.y - 8,
+        20,
+        16
+    );
+
+}
+
+function drawShells() {
+
+    ctx.fillStyle = "#ef4444";
+
+    shells.forEach(shell => {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            shell.x,
+            shell.y,
+            shell.size / 2,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+    });
+
+}
+
+function draw() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    drawTank();
+
+    drawShells();
+
+}
+
+function endGame() {
+
+    gameOver = true;
+
+    let finalScore =
+        Math.floor(score / 10);
+
+    if (finalScore > highscore) {
+
+        highscore = finalScore;
+
+        localStorage.setItem(
+            "tankdodge_highscore",
+            highscore
+        );
+
+    }
+
+    setTimeout(() => {
+
+        alert(
+            "Game Over!\n\nScore: " +
+            finalScore +
+            "\nHigh Score: " +
+            highscore +
+            "\n\nRefresh to play again."
+        );
+
+    }, 100);
+
+}
+
+function gameLoop() {
+
+    if (!gameOver) {
+
+        update();
+        draw();
+
+        requestAnimationFrame(gameLoop);
+
+    }
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
