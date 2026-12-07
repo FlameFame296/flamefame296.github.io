@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chaffee Escape</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.game-container{
+    text-align:center;
+}
+
+canvas{
+    border:3px solid #a855f7;
+    border-radius:10px;
+    background:#111;
+}
+
+.info{
+    margin:15px;
+    font-size:1.4rem;
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="games.html">Games</a>
+</nav>
+
+<section class="facts">
+
+<h2>Chaffee Escape</h2>
+
+<p>
+Collect fuel. Stay alive. Don't get caught.
+</p>
+
+<div class="info">
+
+Score:
+<span id="score">0</span>
+
+</div>
+
+<canvas
+id="game"
+width="900"
+height="500">
+</canvas>
+
+</section>
+
+<script>
+
+const canvas =
+document.getElementById("game");
+
+const ctx =
+canvas.getContext("2d");
+
+let keys = {};
+
+let score = 0;
+
+const scoreText =
+document.getElementById("score");
+
+const player = {
+
+x:100,
+y:250,
+
+size:24,
+
+speed:5
+
+};
+
+const enemy = {
+
+x:750,
+y:250,
+
+size:34,
+
+speed:1.8
+
+};
+
+const fuel = {
+
+x:400,
+y:250,
+
+size:20
+
+};
+
+document.addEventListener(
+"keydown",
+e=>keys[e.key.toLowerCase()]=true
+);
+
+document.addEventListener(
+"keyup",
+e=>keys[e.key.toLowerCase()]=false
+);
+
+function spawnFuel(){
+
+fuel.x =
+50 + Math.random()*800;
+
+fuel.y =
+50 + Math.random()*400;
+
+}
+
+function update(){
+
+if(keys["w"] || keys["arrowup"])
+player.y -= player.speed;
+
+if(keys["s"] || keys["arrowdown"])
+player.y += player.speed;
+
+if(keys["a"] || keys["arrowleft"])
+player.x -= player.speed;
+
+if(keys["d"] || keys["arrowright"])
+player.x += player.speed;
+
+player.x = Math.max(
+0,
+Math.min(
+canvas.width-player.size,
+player.x
+)
+);
+
+player.y = Math.max(
+0,
+Math.min(
+canvas.height-player.size,
+player.y
+)
+);
+
+let dx =
+player.x - fuel.x;
+
+let dy =
+player.y - fuel.y;
+
+if(Math.sqrt(dx*dx+dy*dy) < 25){
+
+score++;
+
+scoreText.textContent =
+score;
+
+spawnFuel();
+
+enemy.speed += 0.15;
+
+}
+
+dx =
+player.x - enemy.x;
+
+dy =
+player.y - enemy.y;
+
+let distance =
+Math.sqrt(dx*dx + dy*dy);
+
+enemy.x +=
+(dx/distance) *
+enemy.speed;
+
+enemy.y +=
+(dy/distance) *
+enemy.speed;
+
+if(distance < 30){
+
+alert(
+"Captured!\n\nScore: "
++ score
+);
+
+location.reload();
+
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+ctx.fillStyle =
+"gold";
+
+ctx.fillRect(
+fuel.x,
+fuel.y,
+fuel.size,
+fuel.size
+);
+
+ctx.fillStyle =
+"#44ff44";
+
+ctx.fillRect(
+player.x,
+player.y,
+player.size,
+player.size
+);
+
+ctx.fillStyle =
+"#cc0000";
+
+ctx.fillRect(
+enemy.x,
+enemy.y,
+enemy.size,
+enemy.size
+);
+
+}
+
+function loop(){
+
+update();
+
+draw();
+
+requestAnimationFrame(
+loop
+);
+
+}
+
+spawnFuel();
+
+loop();
+
+</script>
+
+</body>
+</html>
