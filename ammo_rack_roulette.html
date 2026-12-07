@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Ammo Rack Roulette</title>
+<title>Ammo Rack Roulette 3.0</title>
 
 <link rel="stylesheet" href="style.css">
 
@@ -16,15 +15,15 @@
 }
 
 canvas{
-    background:#111;
+    background:#0d0d0d;
     border:3px solid #a855f7;
     border-radius:10px;
     max-width:100%;
 }
 
 .stats{
-    font-size:1.3rem;
-    margin:15px;
+    font-size:1.2rem;
+    margin:20px;
 }
 
 </style>
@@ -40,39 +39,15 @@ canvas{
 
 <h2>Ammo Rack Roulette</h2>
 
-<p>
-Hit weak spots for points. Hit the ammo rack for maximum damage!
-</p>
-
 <div class="stats">
-
-Tank:
-<span id="tankName">FV215b</span>
-
-<br><br>
 
 Score:
 <span id="score">0</span>
 
 <br><br>
 
-High Score:
-<span id="highscore">0</span>
-
-<br><br>
-
-Accuracy:
-<span id="accuracy">100</span>%
-
-<br><br>
-
-Combo:
-<span id="combo">0</span>
-
-<br><br>
-
 Time:
-<span id="timer">60</span>
+<span id="timer">90</span>
 
 </div>
 
@@ -80,8 +55,8 @@ Time:
 
 <canvas
 id="game"
-width="900"
-height="500">
+width="1200"
+height="700">
 </canvas>
 
 </div>
@@ -90,243 +65,245 @@ height="500">
 
 <script>
 
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas =
+document.getElementById('game');
+
+const ctx =
+canvas.getContext('2d');
 
 let score = 0;
-let hits = 0;
-let misses = 0;
-let combo = 0;
-let time = 60;
+let time = 90;
 
-let floatingText = "";
-let floatingTimer = 0;
+const scoreText =
+document.getElementById("score");
 
-let trackStun = 0;
+const timerText =
+document.getElementById("timer");
 
-let engineDamaged = false;
+let tanks = [];
 
-let fireTicks = 0;
-    
-let tankX = 200;
-let tankY = 100;
+class Tank{
 
-let tankVX = 1;
-let tankVY = 0.75;
+constructor(type){
 
-const tanks = [
-    "FV215b",
-    "RU 251",
-    "M41 Bulldog",
-    "Jagdpanther II"
-];
+this.type = type;
 
-const highscore =
-localStorage.getItem("ammoRackHighscore") || 0;
+if(type==="light"){
 
-document.getElementById(
-"highscore"
-).textContent = highscore;
+    this.name = "RU 251";
 
-let target = {};
+    this.width = 80;
+    this.height = 40;
 
-function randomTank(){
+    this.speed = 2.6;
 
-document.getElementById(
-"tankName"
-).textContent =
-
-tanks[
-Math.floor(
-Math.random() * tanks.length
-)
-];
+    this.points = 15;
 
 }
 
-function spawnTarget(){
+else if(type==="medium"){
 
-randomTank();
+    this.name = "T-43";
 
-target = {
+    this.width = 120;
+    this.height = 60;
 
-ammo:{r:18},
-engine:{r:18},
-fuel:{r:18},
-track:{r:18}
+    this.speed = 1.7;
 
-};
+    this.points = 10;
 
 }
 
-spawnTarget();
+else if(type==="heavy"){
 
-function updateDisplay(){
+    this.name = "FV215b";
 
-document.getElementById(
-"score"
-).textContent = score;
+    this.width = 170;
+    this.height = 85;
 
-document.getElementById(
-"combo"
-).textContent = combo;
+    this.speed = 0.9;
 
-let total = hits + misses;
+    this.points = 8;
 
-let accuracy =
-total === 0
-? 100
-: Math.round(
-(hits / total) * 100
+}
+
+else{
+
+    this.name = "Jagdpanther II";
+
+    this.width = 140;
+    this.height = 50;
+
+    this.speed = 0.25;
+
+    this.points = 12;
+
+}
+
+this.x =
+Math.random()*1000;
+
+this.y =
+Math.random()*600;
+
+this.vx =
+(Math.random()*2-1)
+*
+this.speed;
+
+this.vy =
+(Math.random()*2-1)
+*
+this.speed;
+
+}
+
+update(){
+
+this.x += this.vx;
+this.y += this.vy;
+
+if(
+this.x < 0 ||
+this.x > canvas.width-this.width
+){
+
+this.vx *= -1;
+
+}
+
+if(
+this.y < 0 ||
+this.y > canvas.height-this.height
+){
+
+this.vy *= -1;
+
+}
+
+}
+
+draw(){
+
+// Tank name
+
+ctx.fillStyle =
+"white";
+
+ctx.font =
+"14px Arial";
+
+ctx.fillText(
+this.name,
+this.x,
+this.y-5
 );
-
-document.getElementById(
-"accuracy"
-).textContent = accuracy;
-
-}
-
-function moveTank(){
-
-    if(trackStun > 0){
-
-        trackStun--;
-
-        return;
-
-    }
-
-    tankX += tankVX;
-    tankY += tankVY;
-
-    if(tankX < 20 || tankX > 430){
-
-        tankVX *= -1;
-
-    }
-
-    if(tankY < 20 || tankY > 250){
-
-        tankVY *= -1;
-
-    }
-
-}
-function drawSpot(x,y,r,color){
-
-ctx.fillStyle = color;
-
-ctx.beginPath();
-
-ctx.arc(
-x,
-y,
-r,
-0,
-Math.PI * 2
-);
-
-ctx.fill();
-
-}
-
-function drawTank(){
 
 // Tracks
 
-ctx.fillStyle = "#333";
+ctx.fillStyle =
+"#333";
 
 ctx.fillRect(
-tankX,
-tankY + 120,
-450,
-35
+this.x,
+this.y +
+this.height - 10,
+this.width,
+10
 );
-
-// Wheels
-
-ctx.fillStyle = "#555";
-
-for(let i=0;i<8;i++){
-
-ctx.beginPath();
-
-ctx.arc(
-tankX + 40 + (i*50),
-tankY + 138,
-15,
-0,
-Math.PI * 2
-);
-
-ctx.fill();
-
-}
 
 // Hull
 
-ctx.fillStyle = "#666";
+ctx.fillStyle =
+"#666";
 
 ctx.fillRect(
-tankX + 20,
-tankY + 40,
-330,
-80
+this.x+10,
+this.y+10,
+this.width-20,
+this.height-20
 );
 
 // Turret
 
-ctx.fillStyle = "#777";
+ctx.fillStyle =
+"#888";
 
 ctx.fillRect(
-tankX + 130,
-tankY,
-110,
-60
+this.x +
+this.width*0.35,
+this.y,
+this.width*0.25,
+this.height*0.35
 );
 
 // Gun
 
-ctx.fillStyle = "#888";
-
 ctx.fillRect(
-tankX + 220,
-tankY + 20,
-220,
-10
-);
-
-// Weak Spots
-
-drawSpot(
-tankX + 120,
-tankY + 80,
-18,
-"red"
-);
-
-drawSpot(
-tankX + 300,
-tankY + 80,
-18,
-"orange"
-);
-
-drawSpot(
-tankX + 70,
-tankY + 50,
-18,
-"yellow"
-);
-
-drawSpot(
-tankX + 170,
-tankY + 138,
-18,
-"cyan"
+this.x +
+this.width*0.55,
+this.y +
+this.height*0.12,
+this.width*0.35,
+5
 );
 
 }
+
+contains(mx,my){
+
+return (
+
+mx > this.x &&
+mx < this.x+this.width &&
+my > this.y &&
+my < this.y+this.height
+
+);
+
+}
+
+}
+
+function createBattlefield(){
+
+tanks=[];
+
+for(let i=0;i<3;i++){
+
+tanks.push(
+new Tank("light")
+);
+
+}
+
+for(let i=0;i<3;i++){
+
+tanks.push(
+new Tank("medium")
+);
+
+}
+
+for(let i=0;i<2;i++){
+
+tanks.push(
+new Tank("heavy")
+);
+
+}
+
+for(let i=0;i<2;i++){
+
+tanks.push(
+new Tank("td")
+);
+
+}
+
+}
+
+createBattlefield();
 
 canvas.addEventListener(
 "click",
@@ -341,116 +318,40 @@ e.clientX - rect.left;
 const my =
 e.clientY - rect.top;
 
-function hit(x,y,r){
+for(let i=tanks.length-1;i>=0;i--){
 
-let dx = mx - x;
-let dy = my - y;
+let tank =
+tanks[i];
 
-return Math.sqrt(
-dx*dx + dy*dy
-) < r;
+if(
+tank.contains(
+mx,my
+)
+){
 
-}
+score +=
+tank.points;
 
-if(hit(tankX+120,tankY+80,18)){
+scoreText.textContent =
+score;
 
-score += 3;
-hits++;
-combo++;
+tanks.splice(i,1);
 
-if(!engineDamaged){
+setTimeout(()=>{
 
-    tankVX *= 0.5;
-    tankVY *= 0.5;
+tanks.push(
+new Tank(
+tank.type
+)
+);
 
-    engineDamaged = true;
+},1000);
 
-}
-
-floatingText =
-"💥 AMMO RACK!";
-
-floatingTimer = 60;
-
-spawnTarget();
-
-updateDisplay();
-
-return;
+break;
 
 }
 
-if(hit(tankX+300,tankY+80,18)){
-
-score += 3;
-hits++;
-combo++;
-
-floatingText =
-"🔥 ENGINE FIRE";
-
-floatingTimer = 60;
-
-spawnTarget();
-
-updateDisplay();
-
-return;
-
 }
-
-if(hit(tankX+70,tankY+50,18)){
-
-score += 2;
-hits++;
-combo++;
-
-fireTicks = 100;
-    
-floatingText =
-"🛢 FUEL HIT";
-
-floatingTimer = 60;
-
-spawnTarget();
-
-updateDisplay();
-
-return;
-
-}
-
-if(hit(tankX+170,tankY+138,18)){
-
-score += 1;
-hits++;
-combo++;
-
-trackStun = 180;
-    
-floatingText =
-"🛞 TRACK DESTROYED";
-
-floatingTimer = 60;
-
-spawnTarget();
-
-updateDisplay();
-
-return;
-
-}
-
-score--;
-misses++;
-combo = 0;
-
-floatingText =
-"🛡 RICOCHET";
-
-floatingTimer = 60;
-
-updateDisplay();
 
 });
 
@@ -463,57 +364,17 @@ canvas.width,
 canvas.height
 );
 
-drawTank();
+for(let tank of tanks){
 
-if(fireTicks > 0){
+tank.update();
 
-    fireTicks--;
-
-    if(fireTicks % 20 === 0){
-
-        score += 0.5;
-
-        updateDisplay();
-
-    }
-
-    ctx.fillStyle = "orange";
-
-    ctx.beginPath();
-
-    ctx.arc(
-        tankX + 310,
-        tankY + 80,
-        12 + Math.random()*8,
-        0,
-        Math.PI*2
-    );
-
-    ctx.fill();
-
-}
-    
-if(floatingTimer > 0){
-
-ctx.fillStyle = "white";
-
-ctx.font = "30px Arial";
-
-ctx.fillText(
-floatingText,
-300,
-60
-);
-
-floatingTimer--;
+tank.draw();
 
 }
 
 }
 
 function loop(){
-
-moveTank();
 
 draw();
 
@@ -529,24 +390,14 @@ setInterval(()=>{
 
 time--;
 
-document.getElementById(
-"timer"
-).textContent = time;
+timerText.textContent =
+time;
 
-if(time <= 0){
-
-if(score > highscore){
-
-localStorage.setItem(
-"ammoRackHighscore",
-score
-);
-
-}
+if(time<=0){
 
 alert(
-"Game Over!\n\nScore: " +
-score
+"Battle Over!\n\nScore: "
++ score
 );
 
 location.reload();
@@ -554,8 +405,6 @@ location.reload();
 }
 
 },1000);
-
-updateDisplay();
 
 </script>
 
