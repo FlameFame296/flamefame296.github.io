@@ -292,3 +292,6 @@ footer p {
     font-size: 40px;
     cursor: pointer;
 }
+canvas{
+    cursor: crosshair;
+}
