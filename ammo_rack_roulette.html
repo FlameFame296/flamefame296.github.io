@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Ammo Rack Roulette 3.0</title>
+<title>Ammo Rack Roulette 4.0</title>
 
 <link rel="stylesheet" href="style.css">
 
@@ -19,11 +19,12 @@ canvas{
     border:3px solid #a855f7;
     border-radius:10px;
     max-width:100%;
+    cursor:crosshair;
 }
 
 .stats{
-    font-size:1.2rem;
     margin:20px;
+    font-size:1.1rem;
 }
 
 </style>
@@ -46,8 +47,18 @@ Score:
 
 <br><br>
 
+Accuracy:
+<span id="accuracy">100</span>%
+
+<br><br>
+
+High Score:
+<span id="highscore">0</span>
+
+<br><br>
+
 Time:
-<span id="timer">90</span>
+<span id="timer">120</span>
 
 </div>
 
@@ -72,15 +83,25 @@ const ctx =
 canvas.getContext('2d');
 
 let score = 0;
-let time = 90;
+let hits = 0;
+let misses = 0;
+let time = 120;
+
+let floatingText = "";
+let floatingTimer = 0;
+
+let highscore =
+localStorage.getItem(
+"ammoRackHighscore"
+) || 0;
+
+document.getElementById(
+"highscore"
+).textContent =
+highscore;
 
 const scoreText =
 document.getElementById("score");
-
-const timerText =
-document.getElementById("timer");
-
-let tanks = [];
 
 class Tank{
 
@@ -88,63 +109,59 @@ constructor(type){
 
 this.type = type;
 
+this.stun = 0;
+this.burning = false;
+this.fireTicks = 0;
+
 if(type==="light"){
 
-    this.name = "RU 251";
+this.name = "RU 251";
 
-    this.width = 80;
-    this.height = 40;
+this.w = 90;
+this.h = 40;
 
-    this.speed = 2.6;
-
-    this.points = 15;
+this.speed = 2.5;
 
 }
 
 else if(type==="medium"){
 
-    this.name = "T-43";
+this.name = "T-43";
 
-    this.width = 120;
-    this.height = 60;
+this.w = 130;
+this.h = 55;
 
-    this.speed = 1.7;
-
-    this.points = 10;
+this.speed = 1.7;
 
 }
 
 else if(type==="heavy"){
 
-    this.name = "FV215b";
+this.name = "FV215b";
 
-    this.width = 170;
-    this.height = 85;
+this.w = 180;
+this.h = 75;
 
-    this.speed = 0.9;
-
-    this.points = 8;
+this.speed = 1.0;
 
 }
 
 else{
 
-    this.name = "Jagdpanther II";
+this.name = "Jagdpanther II";
 
-    this.width = 140;
-    this.height = 50;
+this.w = 160;
+this.h = 45;
 
-    this.speed = 0.25;
-
-    this.points = 12;
+this.speed = 0.3;
 
 }
 
 this.x =
-Math.random()*1000;
+Math.random()*900;
 
 this.y =
-Math.random()*600;
+Math.random()*500;
 
 this.vx =
 (Math.random()*2-1)
@@ -160,32 +177,46 @@ this.speed;
 
 update(){
 
+if(this.stun > 0){
+
+this.stun--;
+
+return;
+
+}
+
 this.x += this.vx;
 this.y += this.vy;
 
-if(
-this.x < 0 ||
-this.x > canvas.width-this.width
-){
+if(this.x < 0 ||
+this.x > canvas.width-this.w){
 
 this.vx *= -1;
 
 }
 
-if(
-this.y < 0 ||
-this.y > canvas.height-this.height
-){
+if(this.y < 30 ||
+this.y > canvas.height-this.h){
 
 this.vy *= -1;
+
+}
+
+if(this.burning){
+
+this.fireTicks++;
+
+if(this.fireTicks % 60 === 0){
+
+score += 0.5;
+
+}
 
 }
 
 }
 
 draw(){
-
-// Tank name
 
 ctx.fillStyle =
 "white";
@@ -199,111 +230,151 @@ this.x,
 this.y-5
 );
 
-// Tracks
+/* tracks */
 
 ctx.fillStyle =
-"#333";
+"#2d2d2d";
 
 ctx.fillRect(
 this.x,
-this.y +
-this.height - 10,
-this.width,
+this.y+this.h-10,
+this.w,
 10
 );
 
-// Hull
+/* hull */
 
 ctx.fillStyle =
 "#666";
 
 ctx.fillRect(
 this.x+10,
-this.y+10,
-this.width-20,
-this.height-20
+this.y+15,
+this.w-30,
+this.h-25
 );
 
-// Turret
+/* turret */
+
+if(this.type !== "td"){
 
 ctx.fillStyle =
-"#888";
+"#828282";
 
 ctx.fillRect(
 this.x +
-this.width*0.35,
+this.w*0.35,
 this.y,
-this.width*0.25,
-this.height*0.35
+this.w*0.22,
+this.h*0.35
 );
 
-// Gun
+/* gun */
 
 ctx.fillRect(
 this.x +
-this.width*0.55,
+this.w*0.55,
 this.y +
-this.height*0.12,
-this.width*0.35,
-5
+this.h*0.1,
+this.w*0.3,
+4
 );
 
 }
 
-contains(mx,my){
+/* fire */
+
+if(this.burning){
+
+ctx.fillStyle =
+"orange";
+
+ctx.beginPath();
+
+ctx.arc(
+this.x + this.w*0.75,
+this.y + this.h*0.3,
+6 + Math.random()*6,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+}
+
+}
+
+armor(mx,my){
 
 return (
-
 mx > this.x &&
-mx < this.x+this.width &&
+mx < this.x + this.w &&
 my > this.y &&
-my < this.y+this.height
+my < this.y + this.h
+);
 
+}
+
+ammoRack(mx,my){
+
+return (
+mx > this.x + this.w*0.45 &&
+mx < this.x + this.w*0.55 &&
+my > this.y + this.h*0.3 &&
+my < this.y + this.h*0.55
+);
+
+}
+
+engine(mx,my){
+
+return (
+mx > this.x + this.w*0.75 &&
+mx < this.x + this.w*0.87 &&
+my > this.y + this.h*0.3 &&
+my < this.y + this.h*0.55
+);
+
+}
+
+fuel(mx,my){
+
+return (
+mx > this.x + this.w*0.2 &&
+mx < this.x + this.w*0.3 &&
+my > this.y + this.h*0.25 &&
+my < this.y + this.h*0.45
+);
+
+}
+
+track(mx,my){
+
+return (
+mx > this.x &&
+mx < this.x + this.w &&
+my > this.y + this.h-12 &&
+my < this.y + this.h
 );
 
 }
 
 }
 
-function createBattlefield(){
+let tanks = [
 
-tanks=[];
+new Tank("light"),
+new Tank("light"),
 
-for(let i=0;i<3;i++){
+new Tank("medium"),
+new Tank("medium"),
 
-tanks.push(
-new Tank("light")
-);
+new Tank("heavy"),
 
-}
-
-for(let i=0;i<3;i++){
-
-tanks.push(
-new Tank("medium")
-);
-
-}
-
-for(let i=0;i<2;i++){
-
-tanks.push(
-new Tank("heavy")
-);
-
-}
-
-for(let i=0;i<2;i++){
-
-tanks.push(
 new Tank("td")
-);
 
-}
-
-}
-
-createBattlefield();
+];
 
 canvas.addEventListener(
 "click",
@@ -320,20 +391,19 @@ e.clientY - rect.top;
 
 for(let i=tanks.length-1;i>=0;i--){
 
-let tank =
-tanks[i];
+let t = tanks[i];
 
-if(
-tank.contains(
-mx,my
-)
-){
+if(!t.armor(mx,my))
+continue;
 
-score +=
-tank.points;
+hits++;
 
-scoreText.textContent =
-score;
+if(t.ammoRack(mx,my)){
+
+score += 8;
+
+floatingText =
+"💥 AMMO RACK!";
 
 tanks.splice(i,1);
 
@@ -341,11 +411,64 @@ setTimeout(()=>{
 
 tanks.push(
 new Tank(
-tank.type
+t.type
 )
 );
 
 },1000);
+
+}
+
+else if(
+t.engine(mx,my)
+){
+
+score += 4;
+
+floatingText =
+"⚙ ENGINE HIT";
+
+t.vx *= 0.5;
+t.vy *= 0.5;
+
+}
+
+else if(
+t.fuel(mx,my)
+){
+
+score += 3;
+
+floatingText =
+"🔥 FIRE";
+
+t.burning = true;
+
+}
+
+else if(
+t.track(mx,my)
+){
+
+score += 2;
+
+floatingText =
+"🛞 TRACKED";
+
+t.stun = 180;
+
+}
+
+else{
+
+score += 1;
+
+floatingText =
+"✅ PEN";
+
+}
+
+floatingTimer = 60;
 
 break;
 
@@ -353,7 +476,33 @@ break;
 
 }
 
+misses++;
+
+updateDisplay();
+
 });
+
+function updateDisplay(){
+
+scoreText.textContent =
+score.toFixed(1);
+
+let total =
+hits + misses;
+
+let accuracy =
+total === 0
+? 100
+: Math.round(
+(hits/total)*100
+);
+
+document.getElementById(
+"accuracy"
+).textContent =
+accuracy;
+
+}
 
 function draw(){
 
@@ -364,11 +513,30 @@ canvas.width,
 canvas.height
 );
 
-for(let tank of tanks){
+for(let t of tanks){
 
-tank.update();
+t.update();
+t.draw();
 
-tank.draw();
+}
+
+if(
+floatingTimer > 0
+){
+
+ctx.fillStyle =
+"white";
+
+ctx.font =
+"30px Arial";
+
+ctx.fillText(
+floatingText,
+450,
+50
+);
+
+floatingTimer--;
 
 }
 
@@ -390,14 +558,26 @@ setInterval(()=>{
 
 time--;
 
-timerText.textContent =
+document.getElementById(
+"timer"
+).textContent =
 time;
 
-if(time<=0){
+if(time <= 0){
+
+if(score > highscore){
+
+localStorage.setItem(
+"ammoRackHighscore",
+score
+);
+
+}
 
 alert(
 "Battle Over!\n\nScore: "
-+ score
++
+score.toFixed(1)
 );
 
 location.reload();
