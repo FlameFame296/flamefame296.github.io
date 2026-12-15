@@ -206,23 +206,44 @@
             </ul>
         </div>
 <div class="fact-box">
-    <strong>Secret WoT Blitz Strategy on the New Bay Map: How to do it with any tank!</strong><br><br>
+
+    <strong>Secret WoT Blitz Strategy</strong>
+
+    <br><br>
 
     <button class="about-button"
-        onclick="document.getElementById('rickroll').style.display='block'">
+        onclick="showRickroll()">
+
         Reveal Secret
+
     </button>
 
-    <div id="rickroll" style="display:none; margin-top:15px;">
+    <div id="rickroll"></div>
+
+</div>
+
+<script>
+
+function showRickroll(){
+
+    document.getElementById(
+        "rickroll"
+    ).innerHTML = `
+
         <iframe
             width="100%"
             height="500"
             src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
-            title="Secret Strategy"
+            title="Never Gonna Give You Up"
             allow="autoplay"
             allowfullscreen>
         </iframe>
-    </div>
+
+    `;
+
+}
+
+</script>
 </div>
         <p class="note">
             Note: tank stats and balance can change when the game updates, so check your garage in game for the most current numbers.
