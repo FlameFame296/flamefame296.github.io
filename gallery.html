@@ -263,8 +263,137 @@
             class="gallery-image">
 
           <p>FV215b Close Up</p>
-      </div>   <!-- closes photo-card -->
-  </div>       <!-- closes photo-grid -->
+      </div>
+
+<!-- GOOGLE DRIVE GALLERY -->
+<section id="drive-gallery">
+  <h2>Minecraft Gallery</h2>
+  <p>My Minecraft creations, experiments, and adventures!</p>
+
+  <div class="drive-gallery-grid" id="driveGalleryGrid"></div>
+</section>
+
+<style>
+  #drive-gallery {
+    background: #151020;
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 16px;
+    margin: 30px auto;
+    max-width: 1400px;
+  }
+
+  #drive-gallery h2 {
+    color: #c084fc;
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  #drive-gallery p {
+    color: #ccc;
+    margin-bottom: 30px;
+  }
+
+  .drive-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .drive-gallery-item {
+    background: #241a35;
+    border: 1px solid #663399;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .drive-gallery-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(170, 85, 255, 0.3);
+  }
+
+  .drive-gallery-item iframe {
+    width: 100%;
+    height: 250px;
+    border: none;
+    background: #111;
+    display: block;
+  }
+
+  .drive-gallery-item h3 {
+    color: #e9d5ff;
+    margin: 15px 10px;
+    font-size: 18px;
+  }
+
+  .drive-gallery-item a {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 10px 20px;
+    background: #7e22ce;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .drive-gallery-item a:hover {
+    background: #a855f7;
+  }
+</style>
+
+<script>
+  const driveFiles = [
+    "153DDw04qZCH2mm-ISVAqjzbdtkwakzoj",
+    "17rjRqyqcJ37-0gZ7maFSgPFnCk2Eg6Pv",
+    "1AtG2yoEirWvjw4Oj62RsuqjKrpzuNkjL",
+    "1B6pt7cHGR52yXuzX9y83vSS-FMKoymu6",
+    "1DbmEu4A4Tjri7YroKYWHTGeMMH4TaIfU",
+    "1ExOq6S1gNfL8NLkxOB25-rbtOvNVWn6t",
+    "1F2q8Sp0RrW0Jr4Gy2t-Ia8mBIkdTH6Ar",
+    "1LAlO-eA9yPhKvhNjEyOD7QnVFsLQxP4e",
+    "1LbUQ3N1SqGlOObDZQahnXIkQQ_8GCWwG",
+    "1OmOYgzmKln0AODpb8bCf6ZHv3CRXOSmI",
+    "1PezlHMklo5MIJ84K0JCjoMkJPduEd3uA",
+    "1cSNNqH3Ba8W2xTfv6u2hTAYHRM6u_SmI",
+    "1pEt7P7IExXyo2kuUbITmoI7sC7vF4Via",
+    "1rxbzyJwvvl6N7mdJ3LOhnWwYS9Od3Fx8",
+    "1tjKWGCKCM8SXRG8IgehG5FNA2qzopJR9",
+    "1vLn_JCV2UeAvs8Kd4kAxqcJNsBLZYEH0"
+  ];
+
+  const galleryGrid = document.getElementById("driveGalleryGrid");
+
+  driveFiles.forEach((fileId, index) => {
+    const item = document.createElement("div");
+    item.className = "drive-gallery-item";
+
+    const title = document.createElement("h3");
+    title.textContent = `Gallery Item ${index + 1}`;
+
+    const preview = document.createElement("iframe");
+    preview.src = `https://drive.google.com/file/d/${fileId}/preview`;
+    preview.title = `Gallery Item ${index + 1}`;
+    preview.loading = "lazy";
+    preview.allowFullscreen = true;
+
+    const link = document.createElement("a");
+    link.href = `https://drive.google.com/file/d/${fileId}/view`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open in Google Drive";
+
+    item.appendChild(preview);
+    item.appendChild(title);
+    item.appendChild(link);
+
+    galleryGrid.appendChild(item);
+  });
+</script>
+        
+  </div>
   </section>
         <footer>
         <p>Benjamin M. Taylor's Domain</p>
